@@ -11,10 +11,16 @@
  
 Torre de Controle que consolida **60 projetos** controlados em três ferramentas diferentes e responde à pergunta do dono da empresa: *quais projetos estão atrasados, quanto isso vai custar e o que fazer agora?*
  
-> Construído por **[SEU NOME]** durante a **Imersão Jornada de Dados** (19 a 22 de outubro de 2026), a partir do case da Vértice Tecnologia, uma empresa **fictícia**.
-> [LinkedIn](https://www.linkedin.com/in/SEU-PERFIL)
- 
-![Dashboard do dono](docs/img/noite2-dashboard.jpg)
+> Construído por **NYUDJI** durante a **Imersão Jornada de Dados** (19 a 22 de outubro de 2026), a partir do case da Vértice Tecnologia, uma empresa **fictícia**.
+> [Github do meu projeto](https://github.com/nyudji/jornada_dados_databricks-claudecode)
+> <img width="1837" height="921" alt="Captura de tela 2026-11-26 135553" src="https://github.com/user-attachments/assets/ffcb8595-cd8f-4601-a580-bf4f0ea035ed" />
+<img width="1841" height="896" alt="Captura de tela 2026-11-26 135649" src="https://github.com/user-attachments/assets/bcde9de0-2533-4f75-bcd5-8427891aa262" />
+<img width="1637" height="879" alt="Captura de tela 2026-11-26 131516" src="https://github.com/user-attachments/assets/0a857e8c-7e30-4184-89aa-a16ef358a073" />
+<img width="1644" height="879" alt="Captura de tela 2026-11-26 131457" src="https://github.com/user-attachments/assets/005a2f5f-9ef2-44af-a7b8-a25181b2021c" />
+<img width="1668" height="890" alt="Captura de tela 2026-11-26 131440" src="https://github.com/user-attachments/assets/1a1fe297-21bb-46ee-846f-947653a47c05" />
+<img width="1650" height="888" alt="Captura de tela 2026-11-26 131416" src="https://github.com/user-attachments/assets/e54d3ede-f5d5-40de-a892-1cc4df020a3b" />
+<img width="1421" height="756" alt="Captura de tela 2026-11-26 131324" src="https://github.com/user-attachments/assets/ff43e17b-f988-4fa8-a075-906c51fb3bac" />
+
  
 ---
  
@@ -505,5 +511,5 @@ docs/img/                          prints usados neste README
  
 **Convenções:** catálogo `lakehouse_vertice` com schemas `bronze` / `silver` / `gold` e volume `bronze.raw` · tabelas e colunas em snake_case e português · "hoje" é sempre `DATE'2026-10-16'`, nunca `current_date()` · a bronze guarda o dado **como veio**.
  
-Feito durante a [Jornada de Dados](https://suajornadadedados.com.br) · [LinkedIn](https://www.linkedin.com/in/SEU-PERFIL) · Dados e empresas fictícios.
+Feito durante a [Jornada de Dados](https://suajornadadedados.com.br) · [LinkedIn](https://www.linkedin.com/in/nyudji) · Dados e empresas fictícios.
  
