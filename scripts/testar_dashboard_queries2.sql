@@ -1,0 +1,6 @@
+-- Testa queries do dashboard com nomes completos (como o resource resolve via dataset_catalog/schema)
+SELECT nome, papel, SUM(custo_ocioso) AS custo_parado FROM lakehouse_vertice.gold.utilizacao_pessoa_semana WHERE semana > DATE'2026-07-24' GROUP BY nome, papel ORDER BY custo_parado DESC LIMIT 5;
+SELECT nome, papel, projeto, cliente, semana, horas_disponiveis, horas_apontadas, horas_ociosas, utilizacao, custo_ocioso FROM lakehouse_vertice.gold.utilizacao_pessoa_semana WHERE semana > DATE'2026-07-24' ORDER BY horas_ociosas DESC LIMIT 5;
+SELECT projeto_id, causa_bloqueio, COUNT(*) AS qtd FROM lakehouse_vertice.gold.status_estruturado WHERE data_status >= DATE'2026-07-18' AND causa_bloqueio NOT IN ('sem_bloqueio','nao_reportado') GROUP BY projeto_id, causa_bloqueio ORDER BY qtd DESC LIMIT 5;
+SELECT fornecedor, COUNT(*) AS entregas, SUM(prazo_real_dias) / SUM(prazo_prometido_dias) AS prazo_real_div_prometido FROM lakehouse_vertice.silver.entregas_fornecedor GROUP BY fornecedor ORDER BY entregas DESC LIMIT 5;
+SELECT fornecedor, item AS entrega, prazo_prometido_dias AS prazo_prometido, prazo_real_dias AS prazo_real, dias_de_atraso_na_entrega AS dias_atraso FROM lakehouse_vertice.silver.entregas_fornecedor WHERE em_atraso = true ORDER BY dias_de_atraso_na_entrega DESC LIMIT 5;

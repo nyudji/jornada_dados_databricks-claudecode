@@ -1,0 +1,59 @@
+resources:
+  jobs:
+    vertice_farol:
+      name: vertice_farol
+      tasks:
+        - task_key: ingestao_feriados
+          notebook_task:
+            notebook_path: ../src/ingestao/ingestao_feriados.ipynb
+            source: WORKSPACE
+
+        - task_key: ingestao_data_lake
+          depends_on:
+            - task_key: ingestao_feriados
+          notebook_task:
+            notebook_path: ../src/ingestao/ingestao_data_lake.ipynb
+            source: WORKSPACE
+
+        - task_key: conferencia_bronze
+          depends_on:
+            - task_key: ingestao_data_lake
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/conferencia/00-conferencia-bronze.sql
+
+        - task_key: medalhao
+          depends_on:
+            - task_key: conferencia_bronze
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.vertice_medalhao.id}
+
+        - task_key: testes_de_qualidade
+          depends_on:
+            - task_key: medalhao
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql_tasks/testes_de_qualidade.sql
+
+        - task_key: status_com_ia
+          depends_on:
+            - task_key: testes_de_qualidade
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql_tasks/status_com_ia.sql
+
+        - task_key: metricas_governadas
+          depends_on:
+            - task_key: testes_de_qualidade
+            - task_key: status_com_ia
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/metricas/metricas.sql
+
+      schedule:
+        quartz_cron_expression: '0 0 6 ? * 1'
+        timezone_id: America/Sao_Paulo

@@ -1,0 +1,1 @@
+{"warehouse_id": "SEU_WAREHOUSE_ID", "statement": "SELECT situacao, COUNT(*) AS projetos, ROUND(SUM(estouro_previsto) / 1e6, 2) AS estouro_mi, COUNT_IF(melancia) AS melancias FROM lakehouse_vertice.gold.projeto_situacao_atual GROUP BY situacao;", "wait_timeout": "50s", "on_wait_timeout": "CONTINUE"}

@@ -1,0 +1,373 @@
+{
+  "datasets": [
+    {
+      "name": "d_carteira",
+      "displayName": "Carteira",
+      "query": "SELECT SUM(valor_contrato) AS valor FROM projeto_situacao_atual WHERE status = 'em_andamento'"
+    },
+    {
+      "name": "d_spi",
+      "displayName": "SPI da carteira",
+      "query": "SELECT SUM(ev) / NULLIF(SUM(pv), 0) AS valor FROM projeto_situacao_atual WHERE status = 'em_andamento'"
+    },
+    {
+      "name": "d_cpi",
+      "displayName": "CPI da carteira",
+      "query": "SELECT SUM(ev) / NULLIF(SUM(ac), 0) AS valor FROM projeto_situacao_atual WHERE status = 'em_andamento'"
+    },
+    {
+      "name": "d_estouro",
+      "displayName": "Estouro por projeto",
+      "query": "SELECT projeto, situacao, estouro_previsto FROM projeto_situacao_atual WHERE status = 'em_andamento' AND estouro_previsto > 0 ORDER BY estouro_previsto DESC"
+    },
+    {
+      "name": "d_projetos",
+      "displayName": "Projetos em andamento",
+      "query": "SELECT projeto, cliente, segmento, ferramenta, gerente_projeto, valor_contrato, pv, ev, ac, spi, cpi, eac, estouro_previsto, margem_projetada, atraso_projetado_dias, situacao, farol_do_gerente, farol_calculado, melancia FROM projeto_situacao_atual WHERE status = 'em_andamento' ORDER BY estouro_previsto DESC"
+    },
+    {
+      "name": "d_pessoas",
+      "displayName": "Custo da hora parada",
+      "query": "SELECT nome, papel, SUM(custo_ocioso) AS custo_parado FROM utilizacao_pessoa_semana WHERE semana > DATE'2026-07-24' GROUP BY nome, papel ORDER BY custo_parado DESC LIMIT 15"
+    },
+    {
+      "name": "d_fornecedores",
+      "displayName": "Entregas por fornecedor",
+      "query": "SELECT fornecedor, COUNT(*) AS entregas, SUM(prazo_real_dias) / NULLIF(SUM(prazo_prometido_dias), 0) AS prazo_real_div_prometido, AVG(CASE WHEN em_atraso THEN 1.0 ELSE 0.0 END) * 100 AS pct_atraso FROM lakehouse_vertice.silver.entregas_fornecedor GROUP BY fornecedor ORDER BY entregas DESC"
+    }
+  ],
+  "pages": [
+    {
+      "name": "portfolio",
+      "displayName": "Portfólio",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          },
+          "widget": {
+            "name": "w_carteira",
+            "datasetNames": [
+              "d_carteira"
+            ],
+            "named_queries": [
+              {
+                "name": "q_d_carteira",
+                "query": "SELECT SUM(valor_contrato) AS valor FROM projeto_situacao_atual WHERE status = 'em_andamento'",
+                "dataset": "d_carteira"
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "valor",
+                  "displayName": "Carteira (R$)",
+                  "format": {
+                    "type": "currency",
+                    "currencyStyle": "symbol"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          },
+          "widget": {
+            "name": "w_spi",
+            "datasetNames": [
+              "d_spi"
+            ],
+            "named_queries": [
+              {
+                "name": "q_d_spi",
+                "query": "SELECT SUM(ev) / NULLIF(SUM(pv), 0) AS valor FROM projeto_situacao_atual WHERE status = 'em_andamento'",
+                "dataset": "d_spi"
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "valor",
+                  "displayName": "SPI",
+                  "format": {
+                    "type": "number",
+                    "minimumFractionDigits": 2,
+                    "maximumFractionDigits": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          },
+          "widget": {
+            "name": "w_cpi",
+            "datasetNames": [
+              "d_cpi"
+            ],
+            "named_queries": [
+              {
+                "name": "q_d_cpi",
+                "query": "SELECT SUM(ev) / NULLIF(SUM(ac), 0) AS valor FROM projeto_situacao_atual WHERE status = 'em_andamento'",
+                "dataset": "d_cpi"
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "valor",
+                  "displayName": "CPI",
+                  "format": {
+                    "type": "number",
+                    "minimumFractionDigits": 2,
+                    "maximumFractionDigits": 2
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 6,
+            "height": 4
+          },
+          "widget": {
+            "name": "w_estouro",
+            "datasetNames": [
+              "d_estouro"
+            ],
+            "named_queries": [
+              {
+                "name": "q_d_estouro",
+                "query": "SELECT projeto, situacao, estouro_previsto FROM projeto_situacao_atual WHERE status = 'em_andamento' AND estouro_previsto > 0 ORDER BY estouro_previsto DESC",
+                "dataset": "d_estouro"
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "bar",
+              "encodings": {
+                "y": {
+                  "fieldName": "projeto",
+                  "displayName": "Projeto"
+                },
+                "x": {
+                  "fieldName": "estouro_previsto",
+                  "displayName": "Estouro (R$)",
+                  "format": {
+                    "type": "currency"
+                  }
+                },
+                "color": {
+                  "fieldName": "situacao",
+                  "displayName": "Situação"
+                }
+              }
+            }
+          }
+        },
+        {
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          },
+          "widget": {
+            "name": "w_projetos",
+            "datasetNames": [
+              "d_projetos"
+            ],
+            "named_queries": [
+              {
+                "name": "q_d_projetos",
+                "query": "SELECT projeto, cliente, segmento, ferramenta, gerente_projeto, valor_contrato, pv, ev, ac, spi, cpi, eac, estouro_previsto, margem_projetada, atraso_projetado_dias, situacao, farol_do_gerente, farol_calculado, melancia FROM projeto_situacao_atual WHERE status = 'em_andamento' ORDER BY estouro_previsto DESC",
+                "dataset": "d_projetos"
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "projeto",
+                    "displayName": "Projeto"
+                  },
+                  {
+                    "fieldName": "cliente",
+                    "displayName": "Cliente"
+                  },
+                  {
+                    "fieldName": "situacao",
+                    "displayName": "Situação"
+                  },
+                  {
+                    "fieldName": "spi",
+                    "displayName": "SPI",
+                    "format": {
+                      "type": "number",
+                      "minimumFractionDigits": 2
+                    }
+                  },
+                  {
+                    "fieldName": "cpi",
+                    "displayName": "CPI",
+                    "format": {
+                      "type": "number",
+                      "minimumFractionDigits": 2
+                    }
+                  },
+                  {
+                    "fieldName": "estouro_previsto",
+                    "displayName": "Estouro (R$)",
+                    "format": {
+                      "type": "currency"
+                    }
+                  },
+                  {
+                    "fieldName": "melancia",
+                    "displayName": "Melancia"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "pessoas",
+      "displayName": "Pessoas",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 4
+          },
+          "widget": {
+            "name": "w_pessoas",
+            "datasetNames": [
+              "d_pessoas"
+            ],
+            "named_queries": [
+              {
+                "name": "q_d_pessoas",
+                "query": "SELECT nome, papel, SUM(custo_ocioso) AS custo_parado FROM utilizacao_pessoa_semana WHERE semana > DATE'2026-07-24' GROUP BY nome, papel ORDER BY custo_parado DESC LIMIT 15",
+                "dataset": "d_pessoas"
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "bar",
+              "encodings": {
+                "y": {
+                  "fieldName": "nome",
+                  "displayName": "Nome"
+                },
+                "x": {
+                  "fieldName": "custo_parado",
+                  "displayName": "Custo Parado (R$)",
+                  "format": {
+                    "type": "currency"
+                  }
+                },
+                "color": {
+                  "fieldName": "papel",
+                  "displayName": "Papel"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "fornecedores",
+      "displayName": "Fornecedores",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layout": [
+        {
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          },
+          "widget": {
+            "name": "w_fornecedores",
+            "datasetNames": [
+              "d_fornecedores"
+            ],
+            "named_queries": [
+              {
+                "name": "q_d_fornecedores",
+                "query": "SELECT fornecedor, COUNT(*) AS entregas, SUM(prazo_real_dias) / NULLIF(SUM(prazo_prometido_dias), 0) AS prazo_real_div_prometido, AVG(CASE WHEN em_atraso THEN 1.0 ELSE 0.0 END) * 100 AS pct_atraso FROM lakehouse_vertice.silver.entregas_fornecedor GROUP BY fornecedor ORDER BY entregas DESC",
+                "dataset": "d_fornecedores"
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "fornecedor",
+                    "displayName": "Fornecedor"
+                  },
+                  {
+                    "fieldName": "entregas",
+                    "displayName": "Entregas"
+                  },
+                  {
+                    "fieldName": "prazo_real_div_prometido",
+                    "displayName": "Prazo Real/Prometido",
+                    "format": {
+                      "type": "number",
+                      "minimumFractionDigits": 2
+                    }
+                  },
+                  {
+                    "fieldName": "pct_atraso",
+                    "displayName": "% Atraso",
+                    "format": {
+                      "type": "percent"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

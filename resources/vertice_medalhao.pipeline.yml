@@ -1,0 +1,24 @@
+resources:
+  pipelines:
+    vertice_medalhao:
+      name: vertice_medalhao
+      catalog: ${var.catalog}
+      schema: silver
+      serverless: true
+      photon: true
+      root_path: "../src"
+      libraries:
+        - file:
+            path: ../src/silver/01-projetos.sql
+        - file:
+            path: ../src/silver/02-tarefas.sql
+        - file:
+            path: ../src/silver/03-status-e-custos.sql
+        - file:
+            path: ../src/silver/04-pessoas.sql
+        - file:
+            path: ../src/silver/05-fornecedores.sql
+        - file:
+            path: ../src/gold/01-fato-projeto-semana.sql
+        - file:
+            path: ../src/gold/02-situacao-e-pessoas.sql

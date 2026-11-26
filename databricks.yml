@@ -1,0 +1,41 @@
+# This is a Declarative Automation Bundle definition for vertice.
+# See https://docs.databricks.com/dev-tools/bundles/index.html for documentation.
+bundle:
+  name: vertice
+  uuid: 5b326240-5d86-4095-8fcb-cd88fe7e7684
+
+sync:
+  exclude:
+    - "minha-torre/**"
+
+include:
+  - resources/*.yml
+
+# Variable declarations.
+variables:
+  catalog:
+    description: The Unity Catalog catalog to use
+    default: lakehouse_vertice
+  warehouse_id:
+    description: The SQL warehouse id used by sql_task tasks
+    default: <SEU_WAREHOUSE_ID>
+  s3_endpoint:
+    description: Endereço S3 do Supabase Storage
+    default: https://aymxcwisilpfxxvxgyza.storage.supabase.co/storage/v1/s3
+  s3_regiao:
+    description: Região do Supabase Storage
+    default: us-east-1
+  s3_access_key_id: 
+    description: Chave de acesso do data lake (segredo, fora do Git)
+  s3_secret_access_key:
+    description: Segredo do data lake (segredo, fora do Git)
+targets:
+  dev:
+    default: true
+    workspace:
+      host: https://<SEU_WORKSPACE>.cloud.databricks.com
+    presets:
+      trigger_pause_status: PAUSED
+    variables:
+      catalog: lakehouse_vertice
+      warehouse_id: <SEU_WAREHOUSE_ID>

@@ -1,0 +1,85 @@
+# Job vertice_farol - Projeto Farol (Vértice Tecnologia / Jornada de Dados)
+#
+# DAG (seis caixas):
+#   1. ingestao_feriados   - grava bronze.feriados (BrasilAPI)                      [notebook]
+#   2. ingestao_data_lake  - baixa arquivos do Supabase Storage (boto3/S3) em bronze.raw e recria as 9 tabelas bronze [notebook]
+#      (1 e 2 rodam em PARALELO)
+#   3. conferencia_bronze   - confere as 9 contagens esperadas da bronze              [sql_task]
+#   4. medalhao             - pipeline Lakeflow vertice_medalhao: silver (7) + gold (3) [pipeline_task]
+#   5. testes_de_qualidade  - 10 testes de qualidade com raise_error()                [sql_task]
+#   6. status_com_ia        - classifica causa do atraso via IA (gold.status_estruturado) [sql_task]
+#      (5 e 6 rodam em PARALELO depois do medalhao)
+#
+# Agendamento: toda segunda às 6h (America/Sao_Paulo). No target dev fica pausado
+# pelo preset trigger_pause_status = PAUSED.
+# max_concurrent_runs: 1 (duas execucoes ao mesmo tempo apagariam a bronze uma da outra).
+
+resources:
+  jobs:
+    vertice_farol:
+      name: vertice_farol
+      max_concurrent_runs: 1
+      tasks:
+        - task_key: ingestao_feriados
+          notebook_task:
+            notebook_path: ../src/ingestao/ingestao_feriados.ipynb
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: bronze
+
+        - task_key: ingestao_data_lake
+          notebook_task:
+            notebook_path: ../src/ingestao/ingestao_data_lake.ipynb
+            source: WORKSPACE
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: bronze
+              S3_ENDPOINT: ${var.s3_endpoint}
+              AWS_DEFAULT_REGION: ${var.s3_regiao}
+              AWS_ACCESS_KEY_ID: ${var.s3_access_key_id}
+              AWS_SECRET_ACCESS_KEY: ${var.s3_secret_access_key}
+
+        - task_key: conferencia_bronze
+          depends_on:
+            - task_key: ingestao_feriados
+            - task_key: ingestao_data_lake
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/conferencia/00-conferencia-bronze.sql
+
+        - task_key: medalhao
+          depends_on:
+            - task_key: conferencia_bronze
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.vertice_medalhao.id}
+
+        - task_key: testes_de_qualidade
+          depends_on:
+            - task_key: medalhao
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/sql_tasks/testes_de_qualidade.sql
+
+        - task_key: status_com_ia
+          depends_on:
+            - task_key: medalhao
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/ia/status_estruturado.sql
+
+        - task_key: metricas_governadas
+          depends_on:
+            - task_key: testes_de_qualidade
+            - task_key: status_com_ia
+          sql_task:
+            warehouse_id: ${var.warehouse_id}
+            file:
+              path: ../src/metricas/metricas.sql
+
+      schedule:
+        quartz_cron_expression: '0 0 6 ? * 1'
+        timezone_id: America/Sao_Paulo
