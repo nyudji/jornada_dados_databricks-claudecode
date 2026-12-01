@@ -40,6 +40,7 @@ Torre de Controle que consolida **60 projetos** controlados em três ferramentas
 12. [Estrutura do repositório](#-estrutura-do-repositório)
 13. [Testes e verificação](#-testes-e-verificação)
 14. [Free Edition: o que funciona](#-free-edition-o-que-funciona-e-o-que-não)
+15. [Oque eu aprendi?](#-o-que-eu-aprendi)
 ---
  
 ## 🧭 O problema
@@ -146,7 +147,7 @@ flowchart LR
  
 ---
  
-## 🛠️ Destaque 1 · Databricks CLI e Asset Bundles
+## 🔧 Destaque 1 · Databricks CLI e Asset Bundles
  
 Tudo que sobe para o workspace nas noites 2 a 4 é implantado pela **CLI do Databricks** (>= 0.250) com **Asset Bundles**, e não clicando na interface. O resultado é infraestrutura reproduzível, versionada e revisável.
  
@@ -508,8 +509,20 @@ docs/img/                          prints usados neste README
 | Databricks Apps | ✅ | App da Torre (`minha-torre`) construído e implantado no próprio workspace |
  
 ---
- 
-**Convenções:** catálogo `lakehouse_vertice` com schemas `bronze` / `silver` / `gold` e volume `bronze.raw` · tabelas e colunas em snake_case e português · "hoje" é sempre `DATE'2026-10-16'`, nunca `current_date()` · a bronze guarda o dado **como veio**.
+
+## 🎓 O que eu aprendi
+
+- **Databricks CLI e Asset Bundles:** deploy de job, pipeline e Genie como código, versionado no Git, em vez de clicar na interface.
+- **Ingestão:** `read_files` lê Excel, JSON e XML direto para a bronze, sem conversão prévia.
+- **Pipelines Lakeflow:** transformação declarativa em SQL, com testes de qualidade embutidos (`EXPECT`) e orquestração por job.
+- **Data App:** app no Databricks Apps com Genie embutido e aprovação de decisões gravadas no Lakebase (Postgres), porque dashboards leem e o app precisa escrever.
+- **Claude Code com OmniRoute:** desenvolvimento por prompts, com o OmniRoute como gateway de IA para o Claude Code.
+- **Camadas medalhão:**
+  - **Bronze:** o dado como veio.
+  - **Silver:** limpo, com as 3 ferramentas num modelo só.
+  - **Gold:** KPIs prontos para o negócio.
+  
+---
  
 Feito durante a [Jornada de Dados](https://suajornadadedados.com.br) · [LinkedIn](https://www.linkedin.com/in/nyudji) · Dados e empresas fictícios.
  
