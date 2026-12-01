@@ -11,7 +11,7 @@
  
 Torre de Controle que consolida **60 projetos** controlados em três ferramentas diferentes e responde à pergunta do dono da empresa: *quais projetos estão atrasados, quanto isso vai custar e o que fazer agora?*
  
-> Construído por **NYUDJI** durante a **Imersão Jornada de Dados** (19 a 22 de outubro de 2026), a partir do case da Vértice Tecnologia, uma empresa **fictícia**.
+> Construído por **NYUDJI** durante a **Imersão Jornada de Dados** a partir do case da Vértice Tecnologia, uma empresa **fictícia**.
 > [Github do meu projeto](https://github.com/nyudji/jornada_dados_databricks-claudecode)
 > <img width="1837" height="921" alt="Captura de tela 2026-11-26 135553" src="https://github.com/user-attachments/assets/ffcb8595-cd8f-4601-a580-bf4f0ea035ed" />
 <img width="1841" height="896" alt="Captura de tela 2026-11-26 135649" src="https://github.com/user-attachments/assets/bcde9de0-2533-4f75-bcd5-8427891aa262" />
